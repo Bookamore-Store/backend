@@ -17,7 +17,8 @@ import java.util.UUID;
 @Schema(description = """
         Offer search filters as query parameters. Repeat a parameter for several values (`genre=A&genre=B`): \
         values within each list are combined with OR. Genre matching ignores case; author and title use case-insensitive substring matching. \
-        Different fields are combined with AND. `price` is a from–to range. Year of release is `yearOfRelease`.
+        `search` matches title and author together in any word order. Different fields are combined with AND. \
+        `price` is a from–to range. Year of release is `yearOfRelease`.
         """)
 public class OfferFilterRequest {
 
@@ -26,6 +27,9 @@ public class OfferFilterRequest {
 
     @Parameter(description = "Genre name. Example: `genre=Поезія&genre=Роман`")
     private List<String> genre;
+
+    @Parameter(description = "Free-text search across title and author, any word order. Example: `search=Кобзар Шевченко`")
+    private String search;
 
     @Parameter(description = "Book title", example = "Кобзар")
     private String title;

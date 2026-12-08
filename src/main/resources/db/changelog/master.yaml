@@ -17,3 +17,5 @@ databaseChangeLog:
       file: db/changelog/changes/008_normalize_genre_names.sql
   - include:
       file: db/changelog/changes/009_add_image_order_index.sql
+  - include:
+      file: db/changelog/changes/010_add_book_search_indexes.sql
