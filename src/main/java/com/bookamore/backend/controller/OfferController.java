@@ -52,6 +52,7 @@ public class OfferController {
     private static final String PAGE_DESCRIPTION = """
             Returns a page of offers matching the query filters. Values within one filter list are combined with OR;
             different filters are combined with AND. Author and title filters match substrings without case sensitivity.
+            search matches book title and author together: word order does not matter.
             Pagination is zero-based: page defaults to 0 and size defaults to 10.
             If no offers match, returns HTTP 200 with an empty content array.
             Legacy genres is accepted as an alias for genre; explicit genre takes precedence.

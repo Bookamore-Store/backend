@@ -51,6 +51,9 @@ public class OfferSpecificationGenerator {
                         predicates.add(matchesAuthors(authors, root, cb));
                     }
                 }
+                if (filter.getSearch() != null && !filter.getSearch().isBlank()) {
+                    predicates.add(matchesSearch(filter.getSearch(), root, cb));
+                }
                 if (filter.getTitle() != null && !filter.getTitle().isBlank()) {
                     predicates.add(cb.like(cb.lower(root.get(Offer_.BOOK).get(Book_.TITLE)),
                             "%" + filter.getTitle().toLowerCase(Locale.ROOT) + "%"));
@@ -94,6 +97,36 @@ public class OfferSpecificationGenerator {
         subquery.select(cb.literal(1)).where(cb.upper(genre.get(BookGenre_.NAME)).in(
                 genres.stream().map(value -> value.toUpperCase(Locale.ROOT)).toList()));
         return cb.exists(subquery);
+    }
+
+    private static Predicate matchesSearch(String search, Root<Offer> root, CriteriaBuilder cb) {
+        Expression<String> title = root.get(Offer_.BOOK).get(Book_.TITLE);
+        Expression<String> authorName = root.get(Offer_.BOOK).get(Book_.AUTHOR_NAME);
+        Expression<String> titleThenAuthor = cb.function(
+                "book_search_title_author", String.class, title, authorName);
+        Expression<String> authorThenTitle = cb.function(
+                "book_search_author_title", String.class, title, authorName);
+        String pattern = toSearchLikePattern(search);
+        return cb.or(
+                cb.like(titleThenAuthor, pattern, '\\'),
+                cb.like(authorThenTitle, pattern, '\\')
+        );
+    }
+
+    static String toSearchLikePattern(String search) {
+        String[] tokens = search.trim().toLowerCase(Locale.ROOT).split("\\s+");
+        StringBuilder pattern = new StringBuilder("%");
+        for (String token : tokens) {
+            if (token.isEmpty()) {
+                continue;
+            }
+            pattern.append(escapeLike(token)).append('%');
+        }
+        return pattern.toString();
+    }
+
+    private static String escapeLike(String value) {
+        return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
     }
 
     private static Predicate matchesAuthors(List<String> authors, Root<Offer> root, CriteriaBuilder cb) {
