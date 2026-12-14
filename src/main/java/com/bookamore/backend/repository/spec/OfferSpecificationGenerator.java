@@ -8,6 +8,7 @@ import com.bookamore.backend.entity.Book_;
 import com.bookamore.backend.entity.Offer;
 import com.bookamore.backend.entity.Offer_;
 import com.bookamore.backend.entity.User_;
+import com.bookamore.backend.entity.enums.OfferType;
 import com.bookamore.backend.exception.UnsupportedSortFieldException;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
@@ -21,6 +22,7 @@ import org.springframework.data.jpa.domain.Specification;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -60,6 +62,12 @@ public class OfferSpecificationGenerator {
                 }
                 if (hasValues(filter.getCondition())) {
                     predicates.add(root.get(Offer_.BOOK).get(Book_.CONDITION).in(filter.getCondition()));
+                }
+                if (hasValues(filter.getType())) {
+                    Set<OfferType> matchingTypes = expandOfferTypes(filter.getType());
+                    if (!matchingTypes.isEmpty()) {
+                        predicates.add(root.get(Offer_.TYPE).in(matchingTypes));
+                    }
                 }
                 if (hasValues(filter.getIsbn())) {
                     predicates.add(root.get(Offer_.BOOK).get(Book_.ISBN).in(filter.getIsbn()));
@@ -149,6 +157,16 @@ public class OfferSpecificationGenerator {
             return root.get(field);
         }
         throw new UnsupportedSortFieldException(field);
+    }
+
+    private static Set<OfferType> expandOfferTypes(List<OfferType> types) {
+        EnumSet<OfferType> matching = EnumSet.noneOf(OfferType.class);
+        for (OfferType type : types) {
+            if (type != null) {
+                matching.addAll(type.matchingStoredTypes());
+            }
+        }
+        return matching;
     }
 
     private static boolean hasValues(Collection<?> values) {

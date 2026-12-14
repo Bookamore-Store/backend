@@ -1,6 +1,7 @@
 package com.bookamore.backend.dto.offer;
 
 import com.bookamore.backend.entity.enums.BookCondition;
+import com.bookamore.backend.entity.enums.OfferType;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
@@ -39,6 +40,13 @@ public class OfferFilterRequest {
 
     @Parameter(description = "Book condition. Example: `condition=NEW&condition=USED`")
     private List<BookCondition> condition;
+
+    @Parameter(description = """
+            Offer type (SELL, EXCHANGE, SELL_EXCHANGE). Matching is inclusive of compatible deals: \
+            `SELL` also matches `SELL_EXCHANGE`; `EXCHANGE` also matches `SELL_EXCHANGE`; \
+            `SELL_EXCHANGE` matches all three. Example: `type=SELL&type=EXCHANGE`
+            """)
+    private List<OfferType> type;
 
     @Parameter(description = "ISBN. Example: `isbn=0596520689&isbn=9783161484100`")
     private List<String> isbn;
