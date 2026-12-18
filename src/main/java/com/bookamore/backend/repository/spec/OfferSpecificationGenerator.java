@@ -29,6 +29,8 @@ import java.util.Set;
 
 public class OfferSpecificationGenerator {
 
+    static final char LIKE_ESCAPE = '!';
+
     private static final Set<String> SUPPORTED_BOOK_SORT_FIELDS = Set.of(
             Book_.TITLE, Book_.YEAR_OF_RELEASE, Book_.CONDITION, Book_.AUTHOR_NAME
     );
@@ -57,8 +59,11 @@ public class OfferSpecificationGenerator {
                     predicates.add(matchesSearch(filter.getSearch(), root, cb));
                 }
                 if (filter.getTitle() != null && !filter.getTitle().isBlank()) {
-                    predicates.add(cb.like(cb.lower(root.get(Offer_.BOOK).get(Book_.TITLE)),
-                            "%" + filter.getTitle().toLowerCase(Locale.ROOT) + "%"));
+                    predicates.add(likeContains(
+                            cb,
+                            cb.lower(root.get(Offer_.BOOK).get(Book_.TITLE)),
+                            filter.getTitle()
+                    ));
                 }
                 if (hasValues(filter.getCondition())) {
                     predicates.add(root.get(Offer_.BOOK).get(Book_.CONDITION).in(filter.getCondition()));
@@ -116,8 +121,8 @@ public class OfferSpecificationGenerator {
                 "book_search_author_title", String.class, title, authorName);
         String pattern = toSearchLikePattern(search);
         return cb.or(
-                cb.like(titleThenAuthor, pattern, '\\'),
-                cb.like(authorThenTitle, pattern, '\\')
+                cb.like(titleThenAuthor, pattern, LIKE_ESCAPE),
+                cb.like(authorThenTitle, pattern, LIKE_ESCAPE)
         );
     }
 
@@ -128,21 +133,28 @@ public class OfferSpecificationGenerator {
             if (token.isEmpty()) {
                 continue;
             }
-            pattern.append(escapeLike(token)).append('%');
+            pattern.append(escapeLikeLiteral(token)).append('%');
         }
         return pattern.toString();
-    }
-
-    private static String escapeLike(String value) {
-        return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
     }
 
     private static Predicate matchesAuthors(List<String> authors, Root<Offer> root, CriteriaBuilder cb) {
         Expression<String> authorName = cb.lower(root.get(Offer_.BOOK).get(Book_.AUTHOR_NAME));
         Predicate[] matches = authors.stream()
-                .map(name -> cb.like(authorName, "%" + name.toLowerCase(Locale.ROOT) + "%"))
+                .map(name -> likeContains(cb, authorName, name))
                 .toArray(Predicate[]::new);
         return cb.or(matches);
+    }
+
+    private static Predicate likeContains(CriteriaBuilder cb, Expression<String> loweredValue, String raw) {
+        return cb.like(loweredValue, "%" + escapeLikeLiteral(raw.toLowerCase(Locale.ROOT)) + "%", LIKE_ESCAPE);
+    }
+
+    static String escapeLikeLiteral(String value) {
+        return value
+                .replace(String.valueOf(LIKE_ESCAPE), LIKE_ESCAPE + String.valueOf(LIKE_ESCAPE))
+                .replace("%", LIKE_ESCAPE + "%")
+                .replace("_", LIKE_ESCAPE + "_");
     }
 
     private static Expression<?> sortExpression(Sort.Order order, Root<Offer> root, CriteriaBuilder cb) {
