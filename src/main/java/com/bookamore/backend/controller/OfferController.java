@@ -99,17 +99,29 @@ public class OfferController {
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "Unsupported sort field, invalid filter value, or invalid price range",
+                    description = """
+                            Unsupported sort field, invalid filter value, invalid price range, \
+                            or invalid URL encoding in any query parameter.
+                            """,
                     content = @Content(
                             mediaType = MediaType.APPLICATION_JSON_VALUE,
                             schema = @Schema(implementation = ErrorResponse.class),
-                            examples = @ExampleObject(
-                                    name = "Unsupported sort field",
-                                    value = """
-                                            {"timestamp":"2026-10-08T12:00:00","status":400,"error":"Bad Request",
-                                             "message":"Unsupported sort field: unknown","path":"/api/v1/offers/with-book"}
-                                            """
-                            )
+                            examples = {
+                                    @ExampleObject(
+                                            name = "Unsupported sort field",
+                                            value = """
+                                                    {"timestamp":"2026-10-08T12:00:00","status":400,"error":"Bad Request",
+                                                     "message":"Unsupported sort field: unknown","path":"/api/v1/offers/with-book"}
+                                                    """
+                                    ),
+                                    @ExampleObject(
+                                            name = "Invalid URL encoding",
+                                            value = """
+                                                    {"timestamp":"2026-12-18T12:00:00","status":400,"error":"Bad Request",
+                                                     "message":"Invalid URL encoding in search","path":"/api/v1/offers/with-book"}
+                                                    """
+                                    )
+                            }
                     )
             )
     })
