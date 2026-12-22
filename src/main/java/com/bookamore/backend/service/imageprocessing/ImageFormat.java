@@ -10,11 +10,11 @@ import java.util.Map;
 import java.util.Set;
 
 public enum ImageFormat {
-    JPEG("image/jpeg", "jpg", "jpeg"),
-    PNG("image/png", "png"),
-    WEBP("image/webp", "webp"),
-    HEIC("image/heic", "heic"),
-    HEIF("image/heif", "heif");
+    JPEG("image/jpeg", true, "jpg", "jpeg"),
+    PNG("image/png", true, "png"),
+    WEBP("image/webp", true, "webp"),
+    HEIC("image/heic", false, "heic"),
+    HEIF("image/heif", false, "heif");
 
     private static final Map<String, ImageFormat> BY_EXTENSION;
     private static final Set<String> CONTENT_TYPES;
@@ -25,10 +25,12 @@ public enum ImageFormat {
         Set<String> contentTypes = new LinkedHashSet<>();
         Set<String> extensions = new LinkedHashSet<>();
         for (ImageFormat format : values()) {
-            contentTypes.add(format.contentType);
             for (String extension : format.extensions) {
                 byExtension.put(extension, format);
-                extensions.add(extension);
+            }
+            if (format.accepted) {
+                contentTypes.add(format.contentType);
+                extensions.addAll(format.extensions);
             }
         }
         BY_EXTENSION = Map.copyOf(byExtension);
@@ -37,10 +39,12 @@ public enum ImageFormat {
     }
 
     private final String contentType;
+    private final boolean accepted;
     private final List<String> extensions;
 
-    ImageFormat(String contentType, String... extensions) {
+    ImageFormat(String contentType, boolean accepted, String... extensions) {
         this.contentType = contentType;
+        this.accepted = accepted;
         this.extensions = List.of(extensions);
     }
 
