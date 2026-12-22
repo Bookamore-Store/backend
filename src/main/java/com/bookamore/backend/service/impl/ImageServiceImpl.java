@@ -159,9 +159,7 @@ public class ImageServiceImpl implements ImageService {
         String fileName = imageFile.getOriginalFilename();
         String extension = ImageFormat.extensionOf(fileName);
         String contentType = imageFile.getContentType();
-        boolean octetStreamHeic = "application/octet-stream".equals(contentType)
-                && ImageFormat.allowsOctetStream(extension);
-        if (contentType == null || (!ImageFormat.contentTypes().contains(contentType) && !octetStreamHeic)) {
+        if (contentType == null || !ImageFormat.contentTypes().contains(contentType)) {
             log.warn(
                     "Image upload rejected: unsupported content type. " +
                             "entityType={}, originalFileName='{}', contentType='{}', allowed={}",
